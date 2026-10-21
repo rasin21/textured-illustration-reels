@@ -1,0 +1,27 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 20,
+  "seamless_visual": true,
+  "first": "d2f9edd8b8c788897e77d719f8f255c9f626091c7ae767d30a3eeff6dd5ba6b9",
+  "last": "d2f9edd8b8c788897e77d719f8f255c9f626091c7ae767d30a3eeff6dd5ba6b9",
+  "effect_pixel_changes": {
+    "lamp": true,
+    "steam": true,
+    "hearts": true
+  },
+  "ui_in_output": false,
+  "full_decode": true,
+  "decoded_frames": 600,
+  "source_fingerprint": "54015f9ed31a6c4bf571b53f7bd0697a8072ab86ab961857f855f42041c84978",
+  "frames": 600,
+  "codec": "H.264 / yuv420p + AAC",
+  "png_size": [
+    1080,
+    1920
+  ],
+  "audio_peak_dbfs": -6.214244459630275,
+  "audio_seam_difference": 0.001879436758179566,
+  "mp4_bytes": 2343689
+}

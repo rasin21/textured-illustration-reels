@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>질감 일러스트</title></head><body>
+<script src="core.js"></script>
+<script>
+(()=>{'use strict';
+const cfg=__CONFIG__, plate=new Image();plate.src=__IMAGE__;
+const capture=new URLSearchParams(location.search).has('capture');
+const st={pal:'mint',light:0,target:0,steam:false,heartAt:-100,loop:false};
+let canvas,ctx,ready=false,previous=performance.now(),manualTime=0,loopTime=0,raf=0,audio;
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+const duration=cfg.duration;
+function chime(kind){try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume();const now=audio.currentTime;
+  (kind==='heart'?[1318.51,1975.53]:[kind==='on'?1050:740]).forEach((hz,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type=kind==='heart'?'sine':'triangle';o.frequency.value=hz;g.gain.setValueAtTime(0,now+i*.095);g.gain.linearRampToValueAtTime(.045,now+i*.095+.008);g.gain.exponentialRampToValueAtTime(.0001,now+i*.095+(kind==='heart'?.8:.10));o.connect(g);g.connect(audio.destination);o.start(now+i*.095);o.stop(now+i*.095+1);});}catch(e){console.warn(e);}}
+function updateButtons(){const b=document.querySelectorAll('#btns .act');if(b.length<4)return;
+  b[0].textContent=st.target?'조명 끄기':'조명 켜기';b[1].textContent=st.steam?'찻김 멈추기':'찻김 피우기';b[3].textContent=st.loop?'루프 멈추기':'루프 미리보기';
+  [st.target,st.steam,null,st.loop].forEach((v,i)=>{if(v!==null)b[i].setAttribute('aria-pressed',String(!!v));});}
+function leaveLoop(){st.loop=false;updateButtons();}
+mountFigure({title:cfg.title,fig:'01',size:[108,192,1],state:st,palette:'mint',credit:false,scene:()=>'',buttonsLabel:'나에게 건네는 작은 쉼',buttons:[
+  {label:'조명 켜기',onClick(){leaveLoop();st.target=1-st.target;chime(st.target?'on':'off');updateButtons();}},
+  {label:'찻김 피우기',onClick(){leaveLoop();st.steam=!st.steam;updateButtons();}},
+  {label:'작은 하트 나타내기',onClick(){leaveLoop();st.heartAt=manualTime;chime('heart');}},
+  {label:'루프 미리보기',onClick(){st.loop=!st.loop;loopTime=0;updateButtons();}}
+]});
+const stage=document.querySelector('.stage');stage.id='illustration';
+const buttons=document.getElementById('btns');buttons.remove();
+canvas=document.createElement('canvas');canvas.width=cfg.width;canvas.height=cfg.height;canvas.setAttribute('aria-label',cfg.quote.join(' '));canvas.setAttribute('role','img');
+ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});stage.replaceChildren(canvas);
+const tools=document.createElement('section');tools.className='texture-tools';tools.appendChild(buttons);
+tools.insertAdjacentHTML('beforeend','<p role="status" id="texture-status">버튼을 눌러 작은 쉼을 더해보세요.</p><button id="save-png">PNG 저장</button><button id="reset-scene">처음으로</button>');
+document.body.appendChild(tools);document.querySelector('header')?.remove();document.querySelector('.controls')?.remove();document.getElementById('readout')?.remove();
+const css=document.createElement('style');css.textContent=`body{margin:0;padding:16px 12px 28px;display:flex;align-items:center;height:auto;min-height:100vh;background:#eeece6;color:#66705d;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif}.stage{position:relative;width:min(100%,560px);max-width:560px;aspect-ratio:${cfg.width}/${cfg.height};height:auto;overflow:hidden;background:#f7f4eb}canvas{display:block;width:100%;height:auto}.texture-tools{width:min(100%,650px);padding-top:20px;text-align:center}.actions{display:flex;position:static;flex-wrap:wrap;flex-direction:row;justify-content:center;gap:8px;max-width:none}.actions .cap{display:none}.act{font:12px 'Malgun Gothic',sans-serif;padding:10px 15px;letter-spacing:0;white-space:nowrap;border:1px solid #c4cbb9;border-radius:30px;color:#65715e;background:#f8f7f1;box-shadow:none}.act[aria-pressed=true]{background:#dfe8d7}#texture-status{font-size:12px;color:#87917e;min-height:1.6em}#save-png,#reset-scene{font:12px 'Malgun Gothic',sans-serif;border:0;background:none;color:#7d8874;text-decoration:underline;padding:8px;cursor:pointer}.toast{display:none}button:focus-visible{outline:2px solid #8d9b7b;outline-offset:3px}@media(max-width:500px){.act{font-size:11px;padding:10px}}body.capture{padding:0;background:#f7f4eb;display:block}body.capture .stage{width:${cfg.width}px;max-width:none}body.capture .texture-tools{display:none}`;document.head.appendChild(css);if(capture)document.body.classList.add('capture');
+function heartEnvelope(t,events){for(const [start,len] of events){const local=t-start;if(local>=0&&local<len)return {a:smooth(local/.6)*(1-smooth((local-len+1.2)/1.2)),p:local/len};}return {a:0,p:0};}
+function heart(x,y,size,a,p){ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#ce8783';ctx.translate(x,y-26*p);ctx.beginPath();ctx.moveTo(0,size*.7);ctx.bezierCurveTo(-size*1.7,-size*.3,-size*1.1,-size*1.6,0,-size*.7);ctx.bezierCurveTo(size*1.1,-size*1.7,size*1.8,-size*.3,0,size*.7);ctx.fill();ctx.restore();}
+function draw(t,light,steam,hearts){ctx.clearRect(0,0,cfg.width,cfg.height);ctx.drawImage(plate,0,0,cfg.width,cfg.height);
+  if(light>0){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=light;const [a,b,c,d]=cfg.lamp.beam;const grad=ctx.createLinearGradient(a[0],a[1],d[0],d[1]);grad.addColorStop(0,'rgba(246,200,110,.48)');grad.addColorStop(1,'rgba(249,218,154,.12)');ctx.fillStyle=grad;ctx.beginPath();[a,b,c,d].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();const [x,y,rx,ry]=cfg.lamp.pool;ctx.translate(x,y);ctx.scale(1,ry/rx);const pool=ctx.createRadialGradient(0,0,0,0,0,rx);pool.addColorStop(0,'rgba(236,185,85,.48)');pool.addColorStop(1,'rgba(246,218,157,0)');ctx.fillStyle=pool;ctx.fillRect(-rx,-rx,rx*2,rx*2);ctx.restore();}
+  if(steam){const [ox,oy]=cfg.steam.origin,h=cfg.steam.height,w=cfg.steam.width;for(let i=0;i<3;i++){const phase=((t/cfg.steam.period+i*.31)%1+1)%1;ctx.save();ctx.globalAlpha=Math.pow(Math.sin(Math.PI*phase),1.2)*.85;ctx.translate(-3+7*phase,8-26*phase);ctx.beginPath();ctx.moveTo(ox+(i-1)*12,oy);ctx.bezierCurveTo(ox+w*1.2,oy-h*.3,ox+w*1.8,oy-h*.5,ox+w*(i*.35+.8),oy-h*.72);ctx.bezierCurveTo(ox+w*(i*.35+.5),oy-h*.9,ox+w*(i*.35+1.3),oy-h*.93,ox+w*(i*.35+1.0),oy-h);ctx.lineCap='round';ctx.lineWidth=7;ctx.strokeStyle='#fffdf5';ctx.stroke();ctx.lineWidth=4.2;ctx.strokeStyle='#98a18d';ctx.stroke();ctx.restore();}}
+  cfg.hearts.anchors.forEach(([x,y,s],i)=>heart(x,y,s,hearts.a*(i?.85:1),hearts.p));
+}
+function renderAt(t){t=((t%duration)+duration)%duration;const light=smooth((t-cfg.lamp.on)/cfg.lamp.fade)*(1-smooth((t-cfg.lamp.off)/cfg.lamp.fade));draw(t,light,true,heartEnvelope(t,cfg.hearts.events));}
+function tick(now){const dt=Math.min(.05,(now-previous)/1000);previous=now;manualTime+=dt;if(ready){if(st.loop){loopTime+=dt;renderAt(loopTime);}else{st.light+=(st.target-st.light)*Math.min(1,dt*4);if(Math.abs(st.light-st.target)<.001)st.light=st.target;draw(manualTime,st.light,st.steam,heartEnvelope(manualTime,[[st.heartAt,9]]));}}raf=requestAnimationFrame(tick);}
+document.getElementById('reset-scene').onclick=()=>{Object.assign(st,{light:0,target:0,steam:false,heartAt:-100,loop:false});updateButtons();};
+document.getElementById('save-png').onclick=()=>canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='illustration.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);},'image/png');
+const blob=type=>new Promise(r=>canvas.toBlob(r,type,type==='image/jpeg'?.96:undefined));
+const token=new URLSearchParams(location.search).get('token');
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'X-Render-Token':token},body});if(!r.ok)throw Error('Render save failed: '+r.status);}
+async function checksum(){const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',ctx.getImageData(0,0,canvas.width,canvas.height).data));return Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');}
+window.textureReels={cfg,state:st,canvas,ready:false,error:null,renderAt,stop(){cancelAnimationFrame(raf);},async check(){cancelAnimationFrame(raf);renderAt(0);const first=await checksum();renderAt(duration);const last=await checksum();draw(3,0,false,{a:0,p:0});const idle=await checksum();draw(3,1,false,{a:0,p:0});const lamp=await checksum();draw(3,0,true,{a:0,p:0});const steam=await checksum();draw(3,0,false,{a:1,p:.3});const hearts=await checksum();const result={width:canvas.width,height:canvas.height,fps:cfg.fps,duration,seamless_visual:first===last,first,last,effect_pixel_changes:{lamp:lamp!==idle,steam:steam!==idle,hearts:hearts!==idle},ui_in_output:false};renderAt(cfg.poster_time);await post('/__poster',await blob('image/png'));await post('/__validation',JSON.stringify(result));return result;},async renderBatch(start,end){try{cancelAnimationFrame(raf);for(let i=start;i<end;i++){renderAt(i/cfg.fps);await post('/__frame/'+i,await blob('image/jpeg'));}await post('/__progress',JSON.stringify({completed:end,total:Math.round(duration*cfg.fps)}));return end;}catch(e){window.textureReels.error=e.stack;await post('/__error',e.stack).catch(()=>{});throw e;}}};
+plate.decode().then(()=>{ready=true;window.textureReels.ready=true;draw(0,0,false,{a:0,p:0});updateButtons();if(!capture)raf=requestAnimationFrame(tick);}).catch(e=>{window.textureReels.error=e.stack;document.getElementById('texture-status').textContent='원화를 불러오지 못했어요.';});
+})();
+</script></body></html>

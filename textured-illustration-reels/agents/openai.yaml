@@ -1,0 +1,4 @@
+interface:
+  display_name: "질감 일러스트 릴스"
+  short_description: "벽지·종이 질감 일러스트를 PNG와 한국어 HTML, 소리 있는 릴스 MP4로 제작"
+  default_prompt: "Use $textured-illustration-reels to create a textured Korean quote illustration with interactive HTML, PNG and a 20-second Reels MP4."

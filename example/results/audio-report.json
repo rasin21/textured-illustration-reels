@@ -1,0 +1,31 @@
+{
+  "duration_seconds": 20,
+  "sample_rate": 48000,
+  "channels": 2,
+  "music_source": "Original synthesized piano-style composition; no third-party samples or downloaded music",
+  "events": [
+    {
+      "time": 1.8,
+      "event": "lamp on",
+      "effect": "switch click"
+    },
+    {
+      "time": 16.7,
+      "event": "lamp off",
+      "effect": "switch click"
+    },
+    {
+      "time": 5,
+      "event": "heart",
+      "effect": "soft chime"
+    },
+    {
+      "time": 12.2,
+      "event": "heart",
+      "effect": "soft chime"
+    }
+  ],
+  "peak_dbfs": -6.214244459630275,
+  "rms_dbfs": -21.973335542311165,
+  "seam_sample_difference": 0.001879436758179566
+}
