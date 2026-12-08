@@ -1,5 +1,97 @@
 # 질감 일러스트 릴스 · Textured Illustration Reels
 
+**A Claude Code / Codex skill that turns one line of text into a textured illustration with a small amount of motion, and delivers the whole set: a PNG still, an interactive HTML page with Korean buttons, and a 20-second vertical loop MP4 with music and sound effects.**
+
+ColorFigures supplies the buttons and the interaction; `textured-illustration-reels` guides the work from generating the base artwork through to the video export.
+
+## What you get
+
+| Output | Detail |
+|---|---|
+| PNG still | Share-ready image at the project resolution |
+| Interactive HTML | Korean button UI: lamp on/off, steam, small hearts, loop preview, save as PNG |
+| Loop MP4 | Default spec **1080×1920 · 20 s · 30 fps**, no control buttons in the video |
+
+Example project, ready to look at:
+
+- [20-second reel MP4](example/results/reels.mp4)
+- [PNG still](example/results/illustration.png)
+- [Interactive HTML](example/results/illustration.html) — download and open in a browser
+- [8-card news draft](docs/card-news-draft.md)
+
+## Install
+
+Python 3.10 or newer, then:
+
+```bash
+git clone https://github.com/rasin21/textured-illustration-reels.git
+cd textured-illustration-reels
+python install.py --deps
+```
+
+A [ZIP of the install](https://github.com/rasin21/textured-illustration-reels/releases/latest) works too: unpack it and run the same command. The installer copies the skill into
+
+1. `~/.claude/skills/colorfigures`
+2. `~/.claude/skills/textured-illustration-reels`
+3. `~/.codex/skills/colorfigures`
+4. `~/.codex/skills/textured-illustration-reels`
+
+and honours `CODEX_HOME` when it is set. `--deps` installs the Python dependencies into a `.venv` inside this repository instead of touching your global Python. Existing skills are backed up if they differ and skipped if they are identical.
+
+```bash
+python install.py --dry-run        # show what would be installed
+python install.py --root ./local-skills   # install somewhere else
+```
+
+Codex picks the skill up from the next turn (start a new conversation if the list does not refresh); in Claude Code call `/textured-illustration-reels` in a new session. If you move the repository after creating the virtual environment, run `python install.py --deps` again.
+
+## Use
+
+```text
+$textured-illustration-reels
+"Today / that's enough / well done." Draw a small person holding a cup
+with sage-green light. Make the background a textured wallpaper and the
+table torn paper. Let the lamp, the steam and the hearts move slowly and
+a little. Save as a PNG, a Korean-button HTML page, and a 20-second reel
+MP4 with music and sound effects.
+```
+
+The agent generates the base artwork with its image tool and then runs the bundled production code; the installer alone does not call any image API. Producing the artwork needs image generation in the environment, and the default video renderer is **gstack `/browse`** — on a machine where only another browser is allowed, adapt the canvas call described in the skill.
+
+### Rebuilding the example
+
+```powershell
+.venv/Scripts/python.exe textured-illustration-reels/scripts/build.py --project output --scene example/scene.png --config example/config.json
+.venv/Scripts/python.exe textured-illustration-reels/scripts/render.py --project output --browse "BROWSE_PATH"
+```
+
+```bash
+.venv/bin/python textured-illustration-reels/scripts/build.py --project output --scene example/scene.png --config example/config.json
+.venv/bin/python textured-illustration-reels/scripts/render.py --project output --browse "BROWSE_PATH"
+```
+
+Replace `BROWSE_PATH` with the real path to the gstack browse executable. FFmpeg comes from `imageio-ffmpeg` or can be set with `--ffmpeg`. With new artwork, adjust the lamp, cup and heart coordinates in the config to the new scene.
+
+Deeper reference: [설치와-사용법.md](설치와-사용법.md), [pipeline](textured-illustration-reels/references/pipeline.md), [visual style guide](textured-illustration-reels/references/visual-style.md).
+
+## Audio and verification
+
+The default background music is an original piano-style loop synthesized in code — no free-sample download — and the switch and heart sound effects are generated at the same timestamps as the video events. With your own music, check its terms and pass it through `--music` and `--music-credit`.
+
+The bundled example was checked for full 600-frame decoding, pixel-identical first and last canvas frames, pixel change for all three effects, and PNG resolution; the reports are in [validation.json](example/results/validation.json) and [audio-report.json](example/results/audio-report.json). That verifies the example only — new artwork has to be checked again.
+
+```bash
+.venv/bin/python test_package.py
+```
+
+## License
+
+MIT for this project's own code and documentation — see [LICENSE](LICENSE). Copyright (c) 2026 Jeongmin Na (rasin21).
+
+Third-party material keeps its own terms: the original ColorFigures (by April Zhu, MIT) is reproduced in [LICENSE.ColorFigures](LICENSE.ColorFigures) and inside the distributed archive, with provenance, SHA-256 and scope in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The upstream MIT license covers the upstream ColorFigures material and does not extend to this project's own authoring or to artwork generated with it.
+
+---
+
 한 줄의 한국어 문구를 질감 있는 그림과 작은 움직임으로 표현하는 Claude Code / Codex 스킬입니다. **PNG·한국어 버튼 HTML·음악과 효과음이 포함된 세로 루프 MP4**를 함께 제작합니다.
 
 ColorFigures는 버튼과 상호작용을 제공하고, `textured-illustration-reels`는 원화 생성부터 영상 출력까지의 작업을 안내합니다.
